@@ -1,0 +1,20 @@
+bin/
+obj/
+.vs/
+.idea/
+.vscode/
+artifacts/
+*.user
+*.suo
+*.log
+*.tmp
+library.json
+settings.json
+.env
+.env.*
+
+# Add only explicitly licensed presets to version control.
+*.mp4
+!assets/originals/*/intro.mp4
+!assets/originals/*/loop.mp4
+!assets/originals/*/loop-x2.mp4

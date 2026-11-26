@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <ApplicationIcon>AnimationManager.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <AssemblyName>AnimationManager</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="mark.png" />
+    <None Update="assets\originals\**\*;LICENSE;LICENSE-ANIMATIONS.md;THIRD-PARTY-NOTICES.md"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
+

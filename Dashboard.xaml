@@ -1,0 +1,434 @@
+<Window x:Class="AnimationManager.Dashboard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="开屏动画管理器" Width="1050" Height="735" MinWidth="850" MinHeight="610"
+    WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResizeWithGrip"
+    AllowsTransparency="True" Background="Transparent" Foreground="#F2F7FA"
+    FontFamily="Segoe UI Variable Text, Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Text" Color="#F2F7FA" />
+        <SolidColorBrush x:Key="Muted" Color="#AEC2CC" />
+        <SolidColorBrush x:Key="Accent" Color="#98E8DA" />
+        <SolidColorBrush x:Key="Line" Color="#345D7880" />
+        <SolidColorBrush x:Key="Field" Color="#7B183039" />
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="MutedText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="Background" Value="#22BED7DB" />
+            <Setter Property="BorderBrush" Value="#36668B90" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" CornerRadius="11" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#8CBDE7DF" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#98E8DA" /></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".7" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".42" /><Setter Property="Cursor" Value="Arrow" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#9BEBDD" />
+            <Setter Property="BorderBrush" Value="#B6F3E9" />
+            <Setter Property="Foreground" Value="#123134"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Background" Value="{StaticResource Field}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Padding" Value="11,6"/>
+            <Setter Property="MinHeight" Value="37"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="FieldBorder" CornerRadius="10" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="#54708B95">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FieldBorder" Property="BorderBrush" Value="#98E8DA"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <DockPanel LastChildFill="True" Background="Transparent" Margin="0,1">
+                            <Border x:Name="Rail" DockPanel.Dock="Right" Background="#45626973" BorderBrush="#6681939A" BorderThickness="1"
+                                CornerRadius="12" Width="45" Height="24" VerticalAlignment="Center">
+                                <Ellipse x:Name="Knob" Width="16" Height="16" Fill="#E1E9EB" HorizontalAlignment="Left" Margin="3,0"/>
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center" Margin="0,0,10,0" RecognizesAccessKey="True" />
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Rail" Property="Background" Value="#89DACA"/>
+                                <Setter TargetName="Rail" Property="BorderBrush" Value="#A8EBDC"/>
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Knob" Property="Fill" Value="#144045"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Rail" Property="BorderBrush" Value="White" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Rail" Property="Opacity" Value=".33"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Padding" Value="11,8"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemSurface" CornerRadius="12" Padding="{TemplateBinding Padding}" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ItemSurface" Property="Background" Value="#26BCD8DE"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemSurface" Property="Background" Value="#2F8CDBCD"/>
+                                <Setter TargetName="ItemSurface" Property="BorderBrush" Value="#657FCFC3"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ItemSurface" Property="BorderBrush" Value="#98E8DA"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="IsMoveToPointEnabled" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Margin="1,0">
+                            <Border Height="5" CornerRadius="3" Background="#626D8B94"/>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"><Border Height="5" CornerRadius="3" Background="#89DACA"/></Grid></ControlTemplate></RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="16" Height="16" Focusable="False">
+                                        <Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="#DBFFF7" Stroke="#5EA89D" StrokeThickness="1" /></ControlTemplate></Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="CornerRadius" Value="17"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#447DA2AB"/>
+            <Setter Property="Background" Value="#49283F49"/>
+            <Setter Property="Padding" Value="18"/>
+        </Style>
+    </Window.Resources>
+    <Border x:Name="Shell" Margin="3" BorderThickness="1" BorderBrush="#7B91BBC4" CornerRadius="24">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F2294551" Offset="0"/>
+                <GradientStop Color="#F21B323C" Offset=".48"/>
+                <GradientStop Color="#F215262F" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="73"/><RowDefinition Height="*"/><RowDefinition Height="43"/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="263"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Border Grid.ColumnSpan="2" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Background="Transparent"
+                MouseLeftButtonDown="DragTitle">
+                <DockPanel Margin="21,0,15,0" LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="PauseButton" Click="PauseClicked" Margin="0,0,10,0" Content="暂停全部"/>
+                        <Button Style="{StaticResource Quiet}" Content="&#x2212;" Width="36" Padding="0" FontSize="19" Click="MinimizeClicked" AutomationProperties.Name="最小化"/>
+                        <Button Style="{StaticResource Quiet}" Content="&#x00D7;" Width="36" Padding="0" FontSize="21" Click="HideClicked" AutomationProperties.Name="隐藏到托盘"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="mark.png" Width="39" Height="39" Margin="0,0,12,0" />
+                        <TextBlock Text="开屏动画管理器" FontSize="20" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Grid.Row="1" BorderThickness="0,0,1,0" BorderBrush="{StaticResource Line}" Background="#37273241">
+                <Grid Margin="16,22,16,18">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,17">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="7"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Button x:Name="ProgramTab" Content="程序" Click="ProgramsClicked" />
+                        <Button x:Name="LibraryTab" Content="动画库" Click="LibraryClicked" Grid.Column="2" />
+                    </Grid>
+                    <ListBox x:Name="ProfileList" Grid.Row="1" SelectionChanged="ProfileSelected" AutomationProperties.Name="程序和动画列表"/>
+                    <Button x:Name="AddAnimationButton" Grid.Row="2" Style="{StaticResource Primary}" Content="+ 添加动画" Click="AddClicked"
+                            MinHeight="42" Margin="0,12,0,0" Visibility="Collapsed" AutomationProperties.Name="添加动画"/>
+                </Grid>
+            </Border>
+            <Grid Grid.Column="1" Grid.Row="1" x:Name="Workspace">
+                <ScrollViewer x:Name="Details" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="26,23,26,19">
+                        <Border Style="{StaticResource Panel}" Padding="20,16" Margin="0,0,0,16">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#86487076" Offset="0"/><GradientStop Color="#51304957" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Click="PreviewIntroClicked" Content="▷  预览开屏" AutomationProperties.Name="预览开屏" Style="{StaticResource Primary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <StackPanel>
+                                    <TextBlock x:Name="ProfileTitle" Text="DeepSeek Harness" FontSize="28" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="ProfileState" FontSize="13" Foreground="{StaticResource Accent}" Margin="1,4,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource Panel}" Margin="0,0,0,13">
+                            <StackPanel>
+                                <TextBlock Text="播放设置" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,16"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <CheckBox x:Name="IntroEnabled" Content="启动时播放开屏" Click="PlaybackChanged" Margin="0,0,0,14"/>
+                                        <DockPanel><TextBlock DockPanel.Dock="Right" x:Name="VolumeLabel" Style="{StaticResource MutedText}"/><TextBlock Text="开屏音量"/></DockPanel>
+                                        <Slider x:Name="Volume" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SliderChanged" AutomationProperties.Name="开屏音量"/>
+                                        <DockPanel Margin="0,9,0,0"><TextBlock DockPanel.Dock="Right" x:Name="FadeLabel" Style="{StaticResource MutedText}"/><TextBlock Text="开屏淡出时机"/></DockPanel>
+                                        <Slider x:Name="Fade" Minimum="0" Maximum="20" TickFrequency=".01" IsSnapToTickEnabled="True" ValueChanged="SliderChanged" AutomationProperties.Name="开屏淡出时机"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <CheckBox x:Name="LoopEnabled" Content="开屏后保留循环背景" Click="PlaybackChanged" Margin="0,0,0,14"/>
+                                        <DockPanel><TextBlock DockPanel.Dock="Right" x:Name="AlphaLabel" Style="{StaticResource MutedText}"/><TextBlock Text="循环背景不透明度"/></DockPanel>
+                                        <Slider x:Name="Alpha" Minimum="0" Maximum="100" TickFrequency=".1" IsSnapToTickEnabled="True" ValueChanged="SliderChanged" AutomationProperties.Name="循环背景不透明度"/>
+                                        <DockPanel Margin="0,9,0,0"><TextBlock DockPanel.Dock="Right" x:Name="DurationLabel" Style="{StaticResource MutedText}"/><TextBlock Text="淡出时长"/></DockPanel>
+                                        <Slider x:Name="FadeDuration" Minimum=".1" Maximum="4" TickFrequency=".01" IsSnapToTickEnabled="True" ValueChanged="SliderChanged" AutomationProperties.Name="淡出时长"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Panel}" Padding="18,13">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <Button Content="预览循环" x:Name="LoopPreview" Click="PreviewLoopClicked" Margin="0,0,7,0"/>
+                                    <Button Content="查看动画" Click="OpenAssignedClicked" Margin="0,0,7,0" Foreground="{StaticResource Accent}"/>
+                                    <Button Content="编辑" Click="EditClicked" Margin="0,0,7,0" />
+                                    <Button Content="停止" Click="StopClicked" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock x:Name="MediaSummary" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="TargetSummary" FontSize="12" TextTrimming="CharacterEllipsis" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+                <Grid x:Name="Empty" Visibility="Collapsed" Margin="30">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <TextBlock x:Name="EmptyTitle" FontSize="26" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="EmptyDescription" Style="{StaticResource MutedText}" Margin="0,10,0,18"/>
+                        <Button x:Name="EmptyLibraryAction" Style="{StaticResource Primary}" Content="前往动画库" HorizontalAlignment="Left" Click="LibraryClicked"/>
+                    </StackPanel>
+                </Grid>
+                <ScrollViewer x:Name="AnimationDetails" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="26,23,26,19">
+                        <Border Style="{StaticResource Panel}" Margin="0,0,0,15" Padding="20,17">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#86487076" Offset="0"/><GradientStop Color="#51304957" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <DockPanel>
+                                <Button x:Name="ReuseButton" DockPanel.Dock="Right" Content="应用到其他程序" Click="ReuseClicked"
+                                        Style="{StaticResource Primary}" VerticalAlignment="Center" Margin="13,0,0,0"/>
+                                <StackPanel>
+                                    <TextBlock x:Name="AnimationTitle" FontSize="27" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="AnimationSummary" Foreground="{StaticResource Accent}" FontSize="13" Margin="1,4,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource Panel}" Margin="0,0,0,13">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+                                <Border x:Name="AnimationCover" Height="145" CornerRadius="12" BorderThickness="1" BorderBrush="#48627B85"
+                                        Background="#91203942" VerticalAlignment="Center" AutomationProperties.Name="循环视频封面">
+                                    <TextBlock x:Name="CoverStatus" Style="{StaticResource MutedText}" HorizontalAlignment="Center" FontSize="12" />
+                                </Border>
+                                <StackPanel Grid.Column="2">
+                                    <DockPanel Margin="0,0,0,14">
+                                        <Button DockPanel.Dock="Right" Content="编辑动画" Click="EditAnimationClicked" Margin="8,0,0,0"/>
+                                        <TextBlock Text="视频素材" FontSize="16" FontWeight="SemiBold"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <Button x:Name="LibraryIntroPreview" DockPanel.Dock="Right" Click="LibraryIntroClicked" Content="预览开场"/>
+                                        <StackPanel><TextBlock Text="开场视频"/><TextBlock x:Name="AnimationIntroInfo" Style="{StaticResource MutedText}" FontSize="12" Margin="0,3,0,0"/></StackPanel>
+                                    </DockPanel>
+                                    <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,11,0,0">
+                                        <DockPanel>
+                                            <Button x:Name="LibraryLoopPreview" DockPanel.Dock="Right" Click="LibraryLoopClicked" Content="预览循环"/>
+                                            <StackPanel><TextBlock Text="循环视频"/><TextBlock x:Name="AnimationLoopInfo" Style="{StaticResource MutedText}" FontSize="12" Margin="0,3,0,0"/></StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Panel}" Padding="18,13">
+                            <StackPanel>
+                                <TextBlock Text="已应用到" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="AnimationBindings" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="SourcePanel" Style="{StaticResource Panel}" Visibility="Collapsed" Padding="18,13" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="素材来源" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="SourceCredit" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                <TextBlock Margin="0,5,0,0" TextWrapping="Wrap">
+                                    <Hyperlink x:Name="SourceLink" RequestNavigate="OpenSourceLink" Foreground="{StaticResource Accent}">GitHub 原项目</Hyperlink>
+                                    <Run Text="   ·   " Foreground="{StaticResource Muted}"/>
+                                    <Hyperlink x:Name="LicenseLink" RequestNavigate="OpenSourceLink" Foreground="{StaticResource Accent}"><Run x:Name="LicenseTitle"/></Hyperlink>
+                                </TextBlock>
+                                <TextBlock x:Name="SourceRights" Style="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="12" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="LibraryPreview" Style="{StaticResource Panel}" Visibility="Collapsed" Margin="0,12,0,0" Padding="12">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,9">
+                                    <Button DockPanel.Dock="Right" Content="关闭预览" Click="CloseClipClicked"/>
+                                    <TextBlock x:Name="LibraryClipLabel" Style="{StaticResource MutedText}"/>
+                                </DockPanel>
+                                <MediaElement x:Name="LibraryClip" LoadedBehavior="Manual" UnloadedBehavior="Manual" Height="209" Stretch="Uniform" MediaEnded="ClipEnded" MediaFailed="ClipFailed"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+                <ScrollViewer x:Name="Editor" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="26,21,26,17">
+                        <DockPanel Margin="0,0,0,17">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="返回" Click="CancelEditClicked"/>
+                            <TextBlock x:Name="EditorTitle" Text="添加动画" FontSize="27" FontWeight="SemiBold"/>
+                        </DockPanel>
+                        <Border Style="{StaticResource Panel}" Margin="0,0,0,13">
+                            <StackPanel>
+                                <TextBlock x:Name="EditNameLabel" Text="软件名称" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <TextBox x:Name="EditName" AutomationProperties.Name="软件名称" Margin="0,0,0,13" MaxLength="50"/>
+                                <StackPanel x:Name="TargetFields">
+                                    <TextBlock Text="目标程序" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <DockPanel>
+                                        <Button x:Name="AppBrowse" DockPanel.Dock="Right" Click="BrowseAppClicked" Content="选择程序" Margin="8,0,0,0"/>
+                                        <TextBox x:Name="EditApp" AutomationProperties.Name="目标程序路径" IsReadOnly="True"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="VideoFields" Style="{StaticResource Panel}">
+                            <StackPanel>
+                                <TextBlock Text="视频素材" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                                <TextBlock Text="开场视频（必填）" Margin="0,0,0,5"/>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="预览视频" Click="TestIntroClicked" Margin="8,0,0,0"/>
+                                    <Button DockPanel.Dock="Right" Content="选择视频" Click="BrowseIntroClicked" Margin="8,0,0,0" AutomationProperties.Name="选择开屏视频"/>
+                                    <TextBox x:Name="EditIntro" AutomationProperties.Name="开屏视频路径" IsReadOnly="True"/>
+                                </DockPanel>
+                                <TextBlock x:Name="EditLoopLabel" Text="循环视频（必填）" Margin="0,12,0,5"/>
+                                <DockPanel>
+                                    <Button x:Name="ClearLoopButton" DockPanel.Dock="Right" Content="清空" Click="ClearLoopClicked" Margin="8,0,0,0"/>
+                                    <Button DockPanel.Dock="Right" Content="预览" Click="TestLoopClicked" Margin="8,0,0,0" AutomationProperties.Name="预览循环素材"/>
+                                    <Button DockPanel.Dock="Right" Content="选择视频" Click="BrowseLoopClicked" Margin="8,0,0,0" AutomationProperties.Name="选择循环视频"/>
+                                    <TextBox x:Name="EditLoop" AutomationProperties.Name="循环视频路径" IsReadOnly="True"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="InlinePreview" Style="{StaticResource Panel}" Visibility="Collapsed" Margin="0,12,0,0" Padding="12">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,9">
+                                    <Button DockPanel.Dock="Right" Content="关闭预览" Click="CloseClipClicked"/>
+                                    <TextBlock x:Name="ClipLabel" Style="{StaticResource MutedText}"/>
+                                </DockPanel>
+                                <MediaElement x:Name="ClipPlayer" LoadedBehavior="Manual" UnloadedBehavior="Manual" Height="209" Stretch="Uniform" MediaEnded="ClipEnded" MediaFailed="ClipFailed"/>
+                            </StackPanel>
+                        </Border>
+                        <DockPanel Margin="0,14,0,0">
+                            <Button x:Name="SaveButton" Style="{StaticResource Primary}" DockPanel.Dock="Right" Content="保存动画" Width="120" Click="SaveEditClicked"/>
+                            <Button x:Name="RemoveButton" DockPanel.Dock="Left" Content="移除配置" Style="{StaticResource Quiet}" Click="RemoveClicked"/>
+                            <TextBlock x:Name="EditorHint" Style="{StaticResource MutedText}" Margin="10,0,8,0" TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+                <Grid x:Name="Picker" Visibility="Collapsed" Margin="26,21,26,19">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,15">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="返回" Click="PickerBackClicked"/>
+                        <StackPanel>
+                            <TextBlock x:Name="PickerTitle" FontSize="25" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="PickerDescription" Style="{StaticResource MutedText}" Margin="0,5,8,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel x:Name="PickerAddress" Grid.Row="1" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="转到" Click="GoClicked" Margin="8,0,0,0"/>
+                        <TextBox x:Name="PickerLocation" KeyDown="LocationKeyDown" AutomationProperties.Name="文件或文件夹路径"/>
+                    </DockPanel>
+                    <StackPanel Orientation="Horizontal" Grid.Row="2" Margin="0,0,0,9">
+                        <Button x:Name="RunningButton" Content="正在运行" Click="RunningClicked" Margin="0,0,6,0"/>
+                        <StackPanel x:Name="PickerFolders" Orientation="Horizontal">
+                            <Button Content="此电脑" Click="DrivesClicked" Margin="0,0,6,0"/>
+                            <Button Content="桌面" Click="DesktopClicked" Margin="0,0,6,0"/>
+                            <Button Content="上一级" Click="ParentClicked"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Border Grid.Row="3" Style="{StaticResource Panel}" Padding="8">
+                        <ListBox x:Name="PickerList" AutomationProperties.Name="文件列表" SelectionChanged="PickerSelectionChanged" MouseDoubleClick="PickerDoubleClicked" KeyDown="PickerKeyDown"/>
+                    </Border>
+                    <DockPanel Grid.Row="4" Margin="0,12,0,0">
+                        <Button x:Name="PickerChoose" DockPanel.Dock="Right" Content="选择" Style="{StaticResource Primary}" Click="ChooseClicked" MinWidth="106"/>
+                        <TextBlock x:Name="PickerHint" Style="{StaticResource MutedText}" Margin="0,0,9,0" TextWrapping="Wrap"/>
+                    </DockPanel>
+                </Grid>
+            </Grid>
+            <Border Grid.Row="2" Grid.ColumnSpan="2" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}">
+                <DockPanel Margin="21,0,20,0">
+                    <TextBlock x:Name="CountLabel" DockPanel.Dock="Right" Style="{StaticResource MutedText}" FontSize="12" Margin="12,0,0,0"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{StaticResource Accent}" VerticalAlignment="Center" Margin="1,0,8,0"/>
+                        <TextBlock x:Name="Footer" Text="后台监听开启" Style="{StaticResource MutedText}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
