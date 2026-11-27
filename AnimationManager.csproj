@@ -7,12 +7,13 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <ApplicationIcon>AnimationManager.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <AssemblyName>AnimationManager</AssemblyName>
+    <DefaultItemExcludes>$(DefaultItemExcludes);artifacts\**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="mark.png" />
-    <None Update="assets\originals\**\*;LICENSE;LICENSE-ANIMATIONS.md;THIRD-PARTY-NOTICES.md"
+    <None Update="assets\originals\**\*;assets\upstream\**\*;LICENSE;LICENSE-ANIMATIONS.md;THIRD-PARTY-NOTICES.md;README.md"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

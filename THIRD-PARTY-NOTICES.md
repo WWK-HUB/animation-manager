@@ -6,7 +6,7 @@
 
 ## 上游动画
 
-下列动画是开发环境从原项目导入的第三方作品。其分镜、动作和剪辑来自 **wynneceles**。上游作者享有权利的部分采用 **CC BY-NC-ND 4.0**。原样共享需署名并保留出处，限非商业使用。改编版不得分发。仓库及安装包通过下方链接引用原始发行版本。
+经原作者 **wynneceles** 授权，仓库和 Windows 下载包在 `assets/upstream/` 收录下列动画的原版视频，并保留各套的 `ASSETS-LICENSE.md` 和 `CREDITS.md`。上游作者有权授权的部分采用 **CC BY-NC-ND 4.0**。原样共享需署名并保留出处，限非商业使用，改编版不得分发。[原项目 ai-boot-animations](https://github.com/wynneceles/ai-boot-animations)
 
 | 本地动画库名称 | 原包 | 许可与音效署名 |
 | --- | --- | --- |
@@ -21,3 +21,7 @@
 DeepSeek、ChatGPT、Codex、Claude 和 Antigravity 等名称用于指明目标程序或素材主题。相关商标、标识归各自权利人，本项目为社区独立项目。
 
 自定义视频导入可调用用户自行安装的 FFmpeg 和 FFprobe。两者按各自发行版本的许可提供。[FFmpeg 许可说明](https://ffmpeg.org/legal.html)
+
+随上游动画附带的 Libre Bodoni Italic 字体采用 SIL Open Font License 1.1，许可随各套素材保存在 `LibreBodoni-OFL.txt`。[字体项目](https://github.com/googlefonts/Libre-Bodoni/)
+
+Windows 下载包随附的 .NET 运行时许可与第三方声明见包内的 `Runtime-Notices/`。[.NET 运行时](https://github.com/dotnet/runtime) · [WPF](https://github.com/dotnet/wpf) · [Windows Forms](https://github.com/dotnet/winforms)

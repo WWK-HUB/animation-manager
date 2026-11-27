@@ -18,3 +18,6 @@ settings.json
 !assets/originals/*/intro.mp4
 !assets/originals/*/loop.mp4
 !assets/originals/*/loop-x2.mp4
+!assets/upstream/*/intro.mp4
+!assets/upstream/*/loop.mp4
+!assets/upstream/*/loop-x2.mp4

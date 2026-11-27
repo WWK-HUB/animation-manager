@@ -84,6 +84,7 @@ public sealed class Profile
 public sealed class Library
 {
     const string ProjectUrl = "https://github.com/WWK-HUB/animation-manager";
+    const string UpstreamUrl = "https://github.com/wynneceles/ai-boot-animations";
     public string Root { get; }
     public List<Profile> Profiles { get; private set; } = new();
     public List<AnimationSet> Animations { get; private set; } = new();
@@ -108,6 +109,7 @@ public sealed class Library
         Root = root;
         Directory.CreateDirectory(Root);
         string file = Path.Combine(Root, "library.json");
+        bool changed;
         if (File.Exists(file))
         {
             var document = JsonSerializer.Deserialize<Document>(File.ReadAllText(file), Json)
@@ -115,7 +117,7 @@ public sealed class Library
             Profiles = document.Profiles;
             Animations = document.Animations ?? new();
             Paused = document.Paused;
-            if (LinkAnimationSets()) Save();
+            changed = LinkAnimationSets();
         }
         else
         {
@@ -125,10 +127,14 @@ public sealed class Library
                 ImportLegacy("gpt", "ChatGPT / Codex", "GPTBootAnimation", ["ChatGPT", "Codex"], 17.933333);
             }
             LinkAnimationSets();
-            AddBundledAnimation("dsh", "DeepSeek Harness · 深海鲸语", 12.966667, 12.3, .383, .665);
-            AddBundledAnimation("gpt", "ChatGPT / Codex · 星海龙娘", 17.933333, 17.12, .321, .335);
-            Save();
+            AddOriginal("dsh", "DeepSeek Harness · 深海鲸语", 12.966667, 12.3, .383, .665);
+            AddOriginal("gpt", "ChatGPT / Codex · 星海龙娘", 17.933333, 17.12, .321, .335);
+            changed = true;
         }
+        if (AddUpstream("claude", "Claude 原版", "v1.2.6", 22.333333, 10.767)) changed = true;
+        if (AddUpstream("codex", "ChatGPT / Codex 原版", "gpt-v1.2.5", 20.3, 11.4)) changed = true;
+        if (AddUpstream("antigravity", "Antigravity 原版", "gemini-v1.1.0", 25.266667, 12.93)) changed = true;
+        if (changed) Save();
     }
 
     bool LinkAnimationSets()
@@ -205,12 +211,29 @@ public sealed class Library
         Profiles.Add(new Profile { Id = id, Name = name, ProcessNames = names, Assets = destination, Playback = settings, IntroLength = duration });
     }
 
-    void AddBundledAnimation(string slug, string name, double duration, double fadeStart, double alpha, double volume)
+    void AddOriginal(string slug, string name, double duration, double fadeStart, double alpha, double volume)
     {
-        string source = Path.Combine(AppContext.BaseDirectory, "assets", "originals", slug);
-        if (!File.Exists(Path.Combine(source, "intro.mp4")) || !File.Exists(Path.Combine(source, "loop.mp4"))) return;
+        var attribution = new AnimationSource("WWK-HUB", ProjectUrl, ProjectUrl + "/blob/main/LICENSE-ANIMATIONS.md",
+            "素材许可 CC BY-NC 4.0", "原创动画。仅限非商业使用，须署名并保留来源。涉及第三方要素的权利由相应权利人保留。");
+        AddBundledAnimation("original-" + slug, Path.Combine("originals", slug), name, duration,
+            new Config { FadeStartSeconds = fadeStart, ResidualAlpha = alpha, IntroVolume = volume }, attribution);
+    }
 
-        string id = "original-" + slug;
+    bool AddUpstream(string slug, string name, string version, double duration, double fadeStart)
+    {
+        var attribution = new AnimationSource("wynneceles", UpstreamUrl + "/releases/tag/" + version,
+            UpstreamUrl + $"/blob/{version}/{slug}/assets/LICENSE.md", "素材许可 CC BY-NC-ND 4.0",
+            "上游原版。作者有权授权的部分须署名、仅限非商业使用，改编版不得分发。角色形象权利归原设计者。");
+        return AddBundledAnimation("upstream-" + slug, Path.Combine("upstream", slug), name, duration,
+            new Config { FadeStartSeconds = fadeStart, ResidualAlpha = .25, IntroVolume = 1 }, attribution);
+    }
+
+    bool AddBundledAnimation(string id, string assetFolder, string name, double duration, Config defaults, AnimationSource attribution)
+    {
+        if (Animations.Any(animation => animation.Id == id)) return false;
+        string source = Path.Combine(AppContext.BaseDirectory, "assets", assetFolder);
+        if (!File.Exists(Path.Combine(source, "intro.mp4")) || !File.Exists(Path.Combine(source, "loop.mp4"))) return false;
+
         string destination = Path.Combine(Root, "media", id);
         Directory.CreateDirectory(destination);
         var writeTime = DateTime.UtcNow;
@@ -224,10 +247,9 @@ public sealed class Library
         Animations.Add(new AnimationSet
         {
             Id = id, Name = name, Assets = destination, IntroLength = duration,
-            Defaults = new Config { FadeStartSeconds = fadeStart, ResidualAlpha = alpha, IntroVolume = volume },
-            Source = new AnimationSource("WWK-HUB", ProjectUrl, ProjectUrl + "/blob/main/LICENSE-ANIMATIONS.md",
-                "素材许可 CC BY-NC 4.0", "原创动画。仅限非商业使用，须署名并保留来源。涉及第三方要素的权利由相应权利人保留。")
+            Defaults = defaults, Source = attribution
         });
+        return true;
     }
 
     public void Save()
@@ -553,8 +575,15 @@ static class MediaImport
         string stage = Path.Combine(directory, ".cover-" + Guid.NewGuid().ToString("N") + ".jpg");
         try
         {
-            await Run("ffmpeg", "-nostdin", "-v", "error", "-n", "-i", video, "-map", "0:v:0",
-                "-frames:v", "1", "-vf", "scale=640:-2", "-q:v", "3", stage);
+            try
+            {
+                await Run("ffmpeg", "-nostdin", "-v", "error", "-n", "-i", video, "-map", "0:v:0",
+                    "-frames:v", "1", "-vf", "scale=640:-2", "-q:v", "3", stage);
+            }
+            catch (IOException)
+            {
+                await Task.Run(() => WindowsThumbnail.Save(video, stage));
+            }
             if (!File.Exists(stage)) throw new IOException("循环视频没有可用的封面帧。");
             File.Move(stage, cover, true);
             return cover;

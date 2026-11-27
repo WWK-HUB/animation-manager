@@ -1,0 +1,2 @@
+# Preserve the upstream media and notices byte for byte.
+assets/upstream/** -text

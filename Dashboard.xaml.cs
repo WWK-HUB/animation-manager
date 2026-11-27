@@ -45,7 +45,10 @@ public partial class Dashboard : Window
         saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         saveTimer.Tick += (_, _) => Flush();
         this.controller.Changed += UpdateStates;
-        LoadList(library.Profiles.FirstOrDefault());
+        if (library.Profiles.Count == 0 && library.Animations.Count > 0)
+            LoadAnimations(library.Animations[0]);
+        else
+            LoadList(library.Profiles.FirstOrDefault());
         UpdateStates();
         if (library.Paused) Footer.Text = "已暂停全部动画";
     }

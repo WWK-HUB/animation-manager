@@ -2,12 +2,13 @@
 
 Windows 托盘应用。通过同一个看板管理多个桌面程序的开场和循环动画，从动画库选择一套动画，应用到当前打开的窗口。
 
+[下载 Windows x64 ZIP](https://github.com/WWK-HUB/animation-manager/releases/latest/download/AnimationManager-win-x64.zip)
+
 ## 使用
 
-1. 在 64 位 Windows 10/11 上安装 [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0)。
-2. 从 [Releases](https://github.com/WWK-HUB/animation-manager/releases/latest) 下载 ZIP 并完整解压，运行 `AnimationManager.exe`。
-3. 打开看板中的「动画库」，选择一套动画，点击「应用到其他程序」，再选一个已打开的窗口。动画可以被多个程序共用。
-4. 要添加自己的素材，在「动画库 → 新增动画」填写名称并选择开场和循环视频。新增或替换视频需要 FFmpeg 和 FFprobe。把两个可执行文件放在程序的 `tools` 目录，或将它们加入 `PATH`。[FFmpeg 下载页](https://ffmpeg.org/download.html)
+1. 在 64 位 Windows 10/11 上完整解压 ZIP，运行 `AnimationManager.exe`。下载包已包含 .NET 桌面运行时。升级时，请先从托盘退出旧版。
+2. 首次打开会进入「动画库」，显示 **两套原创动画和三套获授权的上游原版**。选择一套动画，点击「应用到其他程序」，再选一个已打开的窗口。动画可以被多个程序共用。
+3. 要添加自己的素材，在「动画库 → 新增动画」填写名称并选择开场和循环视频。新增或替换视频需要 FFmpeg 和 FFprobe。把两个可执行文件放在程序的 `tools` 目录，或将它们加入 `PATH`。[FFmpeg 下载页](https://ffmpeg.org/download.html)
 
 从源码运行需要 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)。在仓库根目录执行：
 
@@ -15,7 +16,7 @@ Windows 托盘应用。通过同一个看板管理多个桌面程序的开场和
 dotnet run --project .\AnimationManager.csproj -c Release
 ```
 
-在新数据目录中，动画库会显示两套原创动画和循环封面。设置、导入视频与日志保存在当前用户的 `%LOCALAPPDATA%\AnimationManager`。
+设置、导入视频与日志保存在当前用户的 `%LOCALAPPDATA%\AnimationManager`。从 v1.0.0 升级时会自动补齐缺少的上游动画，已有的程序绑定继续使用。
 
 ## 原创动画
 
@@ -28,7 +29,7 @@ dotnet run --project .\AnimationManager.csproj -c Release
 
 ## 第三方动画来源
 
-原开发环境的本地动画库也导入了 `wynneceles/ai-boot-animations` 的三套作品。下表链接到作者的原版 Windows 下载包。下载后可在看板内选择包中对应的 `intro.mp4` 和 `loop.mp4`。
+经原作者 **wynneceles** 授权，本仓库和 Windows 下载包收录以下三套原版动画。随附开场、循环、双段循环原视频，以及各套的许可与署名文件。看板也提供作者和来源链接。[原项目 ai-boot-animations](https://github.com/wynneceles/ai-boot-animations)
 
 | 动画 | 作者及原包 | 素材授权 |
 | --- | --- | --- |
