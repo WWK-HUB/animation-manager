@@ -8,7 +8,7 @@ Windows 托盘应用。通过同一个看板管理多个桌面程序的开场和
 
 1. 在 64 位 Windows 10/11 上完整解压 ZIP，运行 `AnimationManager.exe`。下载包已包含 .NET 桌面运行时。升级时，请先从托盘退出旧版。
 2. 首次打开会进入「动画库」，显示 **两套原创动画和三套获授权的上游原版**。选择一套动画，点击「应用到其他程序」，再选一个已打开的窗口。动画可以被多个程序共用。
-3. 要添加自己的素材，在「动画库 → 新增动画」填写名称并选择开场和循环视频。新增或替换视频需要 FFmpeg 和 FFprobe。把两个可执行文件放在程序的 `tools` 目录，或将它们加入 `PATH`。[FFmpeg 下载页](https://ffmpeg.org/download.html)
+3. 在「动画库 → 新增动画」填写名称。开场和循环视频都可以粘贴完整文件路径、从资源管理器拖入，或点击「选择视频」。新增或替换视频需要 FFmpeg 和 FFprobe。把两个可执行文件放在程序的 `tools` 目录，或将它们加入 `PATH`。[FFmpeg 下载页](https://ffmpeg.org/download.html)
 
 从源码运行需要 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)。在仓库根目录执行：
 

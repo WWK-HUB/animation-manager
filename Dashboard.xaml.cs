@@ -586,12 +586,8 @@ public partial class Dashboard : Window
             return;
         }
 
-        string intro = EditIntro.Text, loop = EditLoop.Text;
-        if (!File.Exists(intro) || (originalAnimation == null || loop.Length != 0) && !File.Exists(loop))
-        {
-            EditorHint.Text = originalAnimation == null ? "新增动画需要同时选择开场视频和循环视频。" : "请检查开场视频和所选循环视频。";
-            return;
-        }
+        if (!TryReadVideoPath(EditIntro, out var intro) ||
+            !TryReadVideoPath(EditLoop, out var loop, optional: originalAnimation != null)) return;
         if (library.Animations.Any(a => a != originalAnimation && string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
             EditorHint.Text = "这个动画名称已存在。";
@@ -651,7 +647,7 @@ public partial class Dashboard : Window
         if (next == Field.App) Running();
         else
         {
-            string value = next == Field.Intro ? EditIntro.Text : EditLoop.Text;
+            string value = (next == Field.Intro ? EditIntro.Text : EditLoop.Text).Trim().Trim('"');
             Navigate(File.Exists(value) ? Path.GetDirectoryName(value) : Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
         }
     }
@@ -702,11 +698,76 @@ public partial class Dashboard : Window
         if (e.Key == Key.Enter) { PickSelected(); e.Handled = true; }
     }
 
-    bool IsAccepted(string path)
+    static bool IsVideoFile(string path) => videoTypes.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+    static bool IsAccepted(string path, Field target) => target == Field.App
+        ? ".exe".Equals(Path.GetExtension(path), StringComparison.OrdinalIgnoreCase) : IsVideoFile(path);
+
+    bool TryReadVideoPath(TextBox input, out string path, bool optional = false, string droppedPath = null)
     {
-        string extension = Path.GetExtension(path);
-        return field == Field.App ? extension.Equals(".exe", StringComparison.OrdinalIgnoreCase)
-            : videoTypes.Contains(extension, StringComparer.OrdinalIgnoreCase);
+        path = (droppedPath ?? input.Text).Trim().Trim('"');
+        if (path.Length == 0 && optional) return true;
+
+        string label = input == EditIntro ? "开场视频" : "循环视频";
+        try
+        {
+            if (path.Length == 0) throw new IOException("请粘贴完整路径、拖入文件或选择视频。");
+            if (path.Contains('%') && (!Path.IsPathFullyQualified(path) || !File.Exists(path)))
+                path = Environment.ExpandEnvironmentVariables(path);
+            if (!Path.IsPathFullyQualified(path)) throw new IOException("请输入完整的文件路径。");
+            path = Path.GetFullPath(path);
+            if (!IsVideoFile(path)) throw new IOException("支持 MP4、MOV、M4V、WebM、MKV、AVI 和 WMV。");
+            if (!File.Exists(path)) throw new IOException("找不到此视频或无法读取，请检查路径和访问权限。");
+            EditorHint.Text = "";
+            return true;
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            EditorHint.Text = $"{label} · {(ex is ArgumentException ? "文件路径无效。" : ex.Message)}";
+            input.Focus();
+            return false;
+        }
+    }
+
+    static string[] DroppedVideos(DragEventArgs e) => e.Data.GetData(DataFormats.FileDrop, autoConvert: false) as string[];
+
+    void VideoDragOver(object sender, DragEventArgs e)
+    {
+        var input = (TextBox)sender;
+        var files = DroppedVideos(e);
+        e.Effects = !IsBusy && files is [var file] && IsVideoFile(file)
+            ? e.AllowedEffects & DragDropEffects.Copy : DragDropEffects.None;
+        if (e.Effects == DragDropEffects.Copy) input.SetCurrentValue(Control.BorderBrushProperty, FindResource("Accent"));
+        else input.ClearValue(Control.BorderBrushProperty);
+        e.Handled = true;
+    }
+
+    void VideoDragLeave(object sender, DragEventArgs e) => ((TextBox)sender).ClearValue(Control.BorderBrushProperty);
+
+    void VideoDrop(object sender, DragEventArgs e)
+    {
+        var input = (TextBox)sender;
+        input.ClearValue(Control.BorderBrushProperty);
+        e.Handled = true;
+        e.Effects = DragDropEffects.None;
+        if (IsBusy) return;
+        if (DroppedVideos(e) is not [var file])
+        {
+            EditorHint.Text = "请向对应输入框拖入一个视频文件。";
+            return;
+        }
+        if ((e.AllowedEffects & DragDropEffects.Copy) == 0 || !TryReadVideoPath(input, out var path, droppedPath: file)) return;
+        input.Text = path;
+        input.Focus();
+        input.CaretIndex = path.Length;
+        e.Effects = DragDropEffects.Copy;
+    }
+
+    void VideoPathChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!editing) return;
+        EditorHint.Text = "";
+        CloseClip();
     }
 
     void Running()
@@ -752,7 +813,7 @@ public partial class Dashboard : Window
             path = Environment.ExpandEnvironmentVariables(path.Trim().Trim('"'));
             if (!Path.IsPathFullyQualified(path)) throw new IOException();
             path = Path.GetFullPath(path);
-            if (File.Exists(path) && IsAccepted(path)) { UseFile(path); return; }
+            if (File.Exists(path) && IsAccepted(path, field)) { UseFile(path); return; }
             PickerHint.Text = "正在读取文件夹…";
             PickerList.Items.Clear();
             var allowedField = field;
@@ -760,9 +821,7 @@ public partial class Dashboard : Window
             {
                 var directories = Directory.EnumerateDirectories(path)
                     .Select(p => new PickRow(p, Path.GetFileName(p), "文件夹", true)).OrderBy(p => p.Label, StringComparer.CurrentCultureIgnoreCase);
-                var files = Directory.EnumerateFiles(path).Where(p => allowedField == Field.App
-                    ? Path.GetExtension(p).Equals(".exe", StringComparison.OrdinalIgnoreCase)
-                    : videoTypes.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase))
+                var files = Directory.EnumerateFiles(path).Where(p => IsAccepted(p, allowedField))
                     .Select(p => new PickRow(p, Path.GetFileName(p), "", false)).OrderBy(p => p.Label, StringComparer.CurrentCultureIgnoreCase);
                 return directories.Concat(files).ToArray();
             });
@@ -810,7 +869,7 @@ public partial class Dashboard : Window
 
     void UseFile(string path)
     {
-        if (!File.Exists(path) || !IsAccepted(path))
+        if (!File.Exists(path) || !IsAccepted(path, field))
         {
             PickerHint.Text = "该文件不可用，或类型与当前选项不符。";
             return;
@@ -827,9 +886,9 @@ public partial class Dashboard : Window
         ShowPane(Editor);
     }
 
-    void ClearLoopClicked(object sender, RoutedEventArgs e) { EditLoop.Text = ""; CloseClip(); }
-    void TestIntroClicked(object sender, RoutedEventArgs e) => ShowClip(EditIntro.Text, false);
-    void TestLoopClicked(object sender, RoutedEventArgs e) => ShowClip(EditLoop.Text, true);
+    void ClearLoopClicked(object sender, RoutedEventArgs e) => EditLoop.Clear();
+    void TestIntroClicked(object sender, RoutedEventArgs e) { if (TryReadVideoPath(EditIntro, out var path)) ShowClip(path, false); }
+    void TestLoopClicked(object sender, RoutedEventArgs e) { if (TryReadVideoPath(EditLoop, out var path)) ShowClip(path, true); }
     void LibraryIntroClicked(object sender, RoutedEventArgs e) => ShowClip(Path.Combine(selectedAnimation.Assets, "intro.mp4"), false);
     void LibraryLoopClicked(object sender, RoutedEventArgs e) => ShowClip(Path.Combine(selectedAnimation.Assets, "loop.mp4"), true);
 

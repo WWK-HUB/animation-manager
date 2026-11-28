@@ -56,13 +56,14 @@
         <Style TargetType="TextBox">
             <Setter Property="Foreground" Value="{StaticResource Text}"/>
             <Setter Property="Background" Value="{StaticResource Field}"/>
+            <Setter Property="BorderBrush" Value="#54708B95"/>
             <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
             <Setter Property="Padding" Value="11,6"/>
             <Setter Property="MinHeight" Value="37"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="FieldBorder" CornerRadius="10" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="#54708B95">
+                        <Border x:Name="FieldBorder" CornerRadius="10" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
                             <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -71,6 +72,14 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="VideoPath" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="AllowDrop" Value="True"/>
+            <EventSetter Event="PreviewDragEnter" Handler="VideoDragOver"/>
+            <EventSetter Event="PreviewDragOver" Handler="VideoDragOver"/>
+            <EventSetter Event="PreviewDragLeave" Handler="VideoDragLeave"/>
+            <EventSetter Event="PreviewDrop" Handler="VideoDrop"/>
+            <EventSetter Event="TextChanged" Handler="VideoPathChanged"/>
         </Style>
         <Style TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand"/>
@@ -358,19 +367,21 @@
                         </Border>
                         <Border x:Name="VideoFields" Style="{StaticResource Panel}">
                             <StackPanel>
-                                <TextBlock Text="视频素材" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                                <TextBlock Text="视频素材" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                                <TextBlock Text="粘贴完整路径，或将视频文件拖到对应输入框。每个输入框接收一个文件。"
+                                           Style="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,13"/>
                                 <TextBlock Text="开场视频（必填）" Margin="0,0,0,5"/>
                                 <DockPanel>
                                     <Button DockPanel.Dock="Right" Content="预览视频" Click="TestIntroClicked" Margin="8,0,0,0"/>
                                     <Button DockPanel.Dock="Right" Content="选择视频" Click="BrowseIntroClicked" Margin="8,0,0,0" AutomationProperties.Name="选择开屏视频"/>
-                                    <TextBox x:Name="EditIntro" AutomationProperties.Name="开屏视频路径" IsReadOnly="True"/>
+                                    <TextBox x:Name="EditIntro" AutomationProperties.Name="开屏视频路径" Style="{StaticResource VideoPath}"/>
                                 </DockPanel>
                                 <TextBlock x:Name="EditLoopLabel" Text="循环视频（必填）" Margin="0,12,0,5"/>
                                 <DockPanel>
                                     <Button x:Name="ClearLoopButton" DockPanel.Dock="Right" Content="清空" Click="ClearLoopClicked" Margin="8,0,0,0"/>
                                     <Button DockPanel.Dock="Right" Content="预览" Click="TestLoopClicked" Margin="8,0,0,0" AutomationProperties.Name="预览循环素材"/>
                                     <Button DockPanel.Dock="Right" Content="选择视频" Click="BrowseLoopClicked" Margin="8,0,0,0" AutomationProperties.Name="选择循环视频"/>
-                                    <TextBox x:Name="EditLoop" AutomationProperties.Name="循环视频路径" IsReadOnly="True"/>
+                                    <TextBox x:Name="EditLoop" AutomationProperties.Name="循环视频路径" Style="{StaticResource VideoPath}"/>
                                 </DockPanel>
                             </StackPanel>
                         </Border>
