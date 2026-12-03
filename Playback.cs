@@ -148,6 +148,9 @@ namespace AnimationManager;
         IntPtr overlayH;
         Grid grid, root;
         int styleFixes;
+        readonly Border loopShade;
+        LoopBrightness brightness;
+        long brightnessReadyMs;
         MediaElement intro, loopA, loopB, activeLoop;
         // 换播放器时：新的那个真正出帧之前，旧的一直盖在上面（不然机器忙的时候会闪黑）
         MediaElement swapFrom, swapTo; DateTime swapT0; bool swapKicked;
@@ -212,13 +215,17 @@ namespace AnimationManager;
                 Panel.SetZIndex(loopA, 1); Panel.SetZIndex(loopB, 0);
                 grid.Children.Add(loopA); grid.Children.Add(loopB);
                 activeLoop = loopA;
+                loopShade = new Border { Background = Brushes.Black, Opacity = 0, IsHitTestVisible = false };
+                Panel.SetZIndex(loopShade, 4);
+                grid.Children.Add(loopShade);
+                LoadBrightness();
             }
 
             if (withIntro)
             {
                 intro = MakePlayer("intro.mp4", false);
                 intro.Volume = config.IntroVolume;
-                Panel.SetZIndex(intro, 2);
+                Panel.SetZIndex(intro, 5);
                 grid.Children.Add(intro);
                 intro.MediaEnded += delegate { IntroEnded(); };
                 intro.MediaFailed += delegate (object s, ExceptionRoutedEventArgs e) { Log.W("开屏视频播不了：" + e.ErrorException.Message); IntroEnded(); };
@@ -383,6 +390,28 @@ namespace AnimationManager;
                 m.Play();
             }
             return m;
+        }
+
+        async void LoadBrightness()
+        {
+            try
+            {
+                string path = Asset("loop.mp4");
+                brightness = await System.Threading.Tasks.Task.Run(() => LoopBrightness.Load(path));
+                brightnessReadyMs = clock.ElapsedMilliseconds;
+            }
+            catch (Exception error) { Log.W("循环亮度分析不可用：" + error.Message); }
+        }
+
+        void UpdateLoopBrightness(long now)
+        {
+            if (brightness == null || hidden || !introGone || phase != Phase.Revealed) return;
+            var visible = retiring ?? swapFrom ?? activeLoop;
+            if (visible == intro || visible == null) return;
+            double position = visible.Position.TotalSeconds;
+            if (loopPeriod > 0) position %= loopPeriod;
+            double shade = brightness.ShadeAt(position) * Math.Min(1, (now - brightnessReadyMs) / 400.0);
+            if (Math.Abs(loopShade.Opacity - shade) >= .001) loopShade.Opacity = shade;
         }
 
         MediaElement MakeLoopPlayer()
@@ -688,6 +717,7 @@ namespace AnimationManager;
             CheckSwap();
             CheckHandoff(now);
             CheckRetire();
+            UpdateLoopBrightness(now);
             DevHooks(now);
             if (pendingAt > 0 && now >= pendingAt && !hidden && phase == Phase.Revealed && introGone)
             {
@@ -733,8 +763,6 @@ namespace AnimationManager;
             if (hidden)
             {
                 hidden = false; ShowAll(true); force = true;
-                // 循环背景阶段：先透明再 0.35 秒淡回去，盖住目标窗口还原动画和视频层刚恢复时的那一下
-                if (phase == Phase.Revealed && alphaDur < 0) { SetAlpha(0); RampAlpha(config.ResidualAlpha, 0.35, null); }
             }
             Native.RECT r;
             if (!Native.Bounds(Target.Hwnd, out r)) return;

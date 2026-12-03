@@ -18,6 +18,8 @@ dotnet run --project .\AnimationManager.csproj -c Release
 
 设置、导入视频与日志保存在当前用户的 `%LOCALAPPDATA%\AnimationManager`。从 v1.0.0 升级时会自动补齐缺少的上游动画，已有的程序绑定继续使用。
 
+循环播放时，管理器会轻微压低视频里整体偏亮的帧，以减轻背景反复变亮的感觉。五套内置动画已附亮度采样。自定义动画首次播放时会在后台用 FFmpeg 分析，之后复用缓存。开场视频和原始素材保持原样。
+
 ## 原创动画
 
 | 动画 | 内容 | 作者 |
