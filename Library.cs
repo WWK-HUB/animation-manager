@@ -512,7 +512,7 @@ static class MediaImport
         throw new IOException("需要 FFmpeg 和 FFprobe 来验证并准备视频。");
     }
 
-    static async Task<string> Run(string command, params string[] args)
+    internal static async Task<string> Run(string command, params string[] args)
     {
         var start = new ProcessStartInfo(FindTool(command))
         {
